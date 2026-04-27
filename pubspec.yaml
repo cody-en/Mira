@@ -29,6 +29,7 @@ dependencies:
   latlong2: ^0.9.1
   flutter_compass: ^0.8.1 # Dùng thư viện này để lấy dữ liệu sensor
   flutter_map_compass: ^1.1.0 # Plugin UI
+  webview_flutter: ^4.8.0
 
 dev_dependencies:
   flutter_test:
