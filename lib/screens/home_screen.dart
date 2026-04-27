@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart';
 import '../services/voice_service.dart';
 import '../services/cloud_sync.dart';
 import '../services/navigation_service.dart';
