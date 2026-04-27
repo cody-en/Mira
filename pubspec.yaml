@@ -1,0 +1,43 @@
+name: mira_assistant
+description: AI Voice Assistant with Wake-word, Cloud Sync & Local History
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  speech_to_text: ^7.0.0
+  flutter_tts: ^4.0.2
+  http: ^1.2.0
+  lottie: ^3.1.0
+  url_launcher: ^6.3.0
+  provider: ^6.1.2
+  permission_handler: ^11.3.1
+  flutter_dotenv: ^5.1.0
+  isar: ^3.1.0+1
+  isar_flutter_libs: ^3.1.0+1
+  path_provider: ^2.1.2
+  firebase_core: ^2.24.0
+  cloud_firestore: ^4.14.0
+  uuid: ^4.3.0
+  collection: ^1.18.0
+  flutter_map: ^6.1.0
+  geolocator: ^11.0.0
+  latlong2: ^0.9.1
+  flutter_compass: ^0.8.1 # Dùng thư viện này để lấy dữ liệu sensor
+  flutter_map_compass: ^1.1.0 # Plugin UI
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+  build_runner: ^2.4.7
+  isar_generator: ^3.1.0+1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/.env

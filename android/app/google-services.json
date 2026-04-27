@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "841754208993",
+    "project_id": "mira-assistant-cb898",
+    "storage_bucket": "mira-assistant-cb898.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:841754208993:android:50a25622afae49fa27e5a0",
+        "android_client_info": {
+          "package_name": "com.app.mira_assistant"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDiU2fzrKty6v_WY4SGAMndl9nwVrr59nc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
