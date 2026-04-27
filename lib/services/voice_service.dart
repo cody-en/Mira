@@ -110,28 +110,34 @@ class VoiceService extends ChangeNotifier {
 
   Future<void> _initLocation() async {
     LocationPermission permission = await Geolocator.requestPermission();
+    try {
+      await Geolocator.requestPermission();
+      // ... lấy vị trí
+      _positionStream = Geolocator.getPositionStream(
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.bestForNavigation, distanceFilter: 2),
+      ).listen((Position position) {
+        _currentLocation = LatLng(position.latitude, position.longitude);
+        _currentSpeed = position.speed * 3.6;
+
+        if (_isNavigating) {
+          double targetZoom = (_distanceToNextStep > 1000) ? 14.5 : 18.0;
+          mapController.move(_currentLocation, targetZoom);
+        }
+
+        if (_currentSpeed > 80 && !_isOverSpeed) {
+          _isOverSpeed = true;
+          _speakPriority("Dạ, bạn đang chạy nhanh quá rồi. Chú ý nhé.");
+        } else if (_currentSpeed <= 80) { _isOverSpeed = false; }
+
+        _checkNearbyCameras();
+        _updateNavigationProgress();
+        notifyListeners();
+      });
+    } catch (e) {
+      debugPrint("❌ User từ chối GPS: $e");
+      // Fallback về vị trí mặc định hoặc thông báo UI
+    }
     if (permission == LocationPermission.deniedForever) return;
-
-    _positionStream = Geolocator.getPositionStream(
-      locationSettings: const LocationSettings(accuracy: LocationAccuracy.bestForNavigation, distanceFilter: 2),
-    ).listen((Position position) {
-      _currentLocation = LatLng(position.latitude, position.longitude);
-      _currentSpeed = position.speed * 3.6;
-      
-      if (_isNavigating) {
-        double targetZoom = (_distanceToNextStep > 1000) ? 14.5 : 18.0;
-        mapController.move(_currentLocation, targetZoom);
-      }
-
-      if (_currentSpeed > 80 && !_isOverSpeed) {
-        _isOverSpeed = true;
-        _speakPriority("Dạ, bạn đang chạy nhanh quá rồi. Chú ý nhé.");
-      } else if (_currentSpeed <= 80) { _isOverSpeed = false; }
-
-      _checkNearbyCameras();
-      _updateNavigationProgress();
-      notifyListeners();
-    });
   }
 
   Future<void> _checkNearbyCameras() async {

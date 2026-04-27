@@ -93,12 +93,21 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             child: const Icon(Icons.navigation, color: Colors.blueAccent, size: 40),
                           ),
                         ),
-                        if (vs.routePoints.isNotEmpty)
+                        // ✅ FIX: Dùng ...[] để condition bao phủ nhiều widget cùng lúc
+                        if (vs.routePoints.isNotEmpty) ...[
+                          //Start POI icon
+                          Marker(
+                            point: vs.routePoints.first,
+                            width: 50, height: 50,
+                            child: const Icon(Icons.place, color: Colors.redAccent, size: 20),
+                          ),
+                          //End POI icon
                           Marker(
                             point: vs.routePoints.last,
                             width: 50, height: 50,
-                            child: const Icon(Icons.location_on, color: Colors.redAccent, size: 40),
+                            child: const Icon(Icons.flag_sharp, color: Colors.redAccent, size: 40),
                           ),
+                        ],
                         ...vs.alertMarkers,
                         ...vs.poiMarkers,
                       ],
@@ -462,8 +471,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   void _showBottomSheet(BuildContext context, String title, Widget content) {
     showModalBottomSheet(
       context: context, isScrollControlled: true, backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(25))),
-      builder: (_) => Container(
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(25))),
+      builder: (_) => SizedBox(
         width: MediaQuery.of(context).size.width, // Mở rộng chiều ngang tối đa
         height: MediaQuery.of(context).size.height * 0.8, 
         child: Column(children: [
@@ -479,15 +488,15 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(25))),
-      builder: (_) => Container(
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(25))),
+      builder: (_) => SizedBox(
         width: MediaQuery.of(context).size.width * 0.4, // Simulate a right navigation sheet
         height: MediaQuery.of(context).size.height * 0.8,
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.all(15),
-              child: Text('⚙️ Settings', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Padding(
+              padding: EdgeInsets.all(15),
+              child: Text('⚙️ Settings', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             ),
             const Divider(),
             ListTile(

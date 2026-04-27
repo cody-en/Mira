@@ -26,8 +26,8 @@ class CloudSync extends ChangeNotifier {
   }
 
   void _listenAuthChanges() {
-    _authService.isLoggedIn.addListener(() {
-      if (_authService.isLoggedIn.value) {
+    _authService.isLoggedInn.addListener(() {
+      if (_authService.isLoggedInn.value) {
         _currentUserId = _authService.currentUserId;
         _listenCloud(); // Re-listen when logged in
       } else {
@@ -36,6 +36,19 @@ class CloudSync extends ChangeNotifier {
         notifyListeners(); // To clear data from UI
       }
     });
+
+    _authService.addListener(_onAuthStateChanged);
+  }
+
+  void _onAuthStateChanged() {
+    if (_authService.isLoggedIn) {
+      _currentUserId = _authService.currentUserId;
+      _listenCloud(); // Re-listen when logged in
+    } else {
+      _currentUserId = null;
+      _cancelCloudListeners(); // Cancel listeners when logged out
+      notifyListeners(); // Clear UI
+    }
   }
 
   void _cancelCloudListeners() {
@@ -43,6 +56,14 @@ class CloudSync extends ChangeNotifier {
     _chatSubscription = null;
     _journeySubscription?.cancel();
     _journeySubscription = null;
+  }
+
+  // ✅ QUAN TRỌNG: Override dispose để tránh memory leak & crash khi hot-restart
+  @override
+  void dispose() {
+    _authService.removeListener(_onAuthStateChanged);
+    _cancelCloudListeners();
+    super.dispose();
   }
 
   Future<void> saveLocalMessage(ChatMessage msg) async {

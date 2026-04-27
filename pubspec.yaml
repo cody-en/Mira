@@ -29,6 +29,9 @@ dependencies:
   latlong2: ^0.9.1
   flutter_compass: ^0.8.1 # Dùng thư viện này để lấy dữ liệu sensor
   flutter_map_compass: ^1.1.0 # Plugin UI
+  firebase_auth: ^4.15.0
+  google_sign_in: ^6.1.5
+  sign_in_with_apple: ^6.1.1  # Hoặc ^7.0.0 (phiên bản mới nhất)
 
 dev_dependencies:
   flutter_test:

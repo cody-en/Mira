@@ -32,26 +32,59 @@ Future<void> main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
+  // ✅ Khởi tạo Isar trước khi runApp
   final dir = await getApplicationDocumentsDirectory();
   final isar = await Isar.open([ChatMessageSchema, JourneySchema], directory: dir.path);
 
   runApp(
     MultiProvider(
       providers: [
+        // ✅ 1. Cung cấp Isar instance
         Provider<Isar>.value(value: isar),
-        ChangeNotifierProvider(create: (_) => AuthService()), // Auth Service Provider
+
+        // ✅ 2. Auth Service
+        ChangeNotifierProvider(create: (_) => AuthService()),
+
+        // ✅ 3. CloudSync cần cả Isar và AuthService → Dùng ProxyProvider2
+        //old code, don't delete
         ChangeNotifierProxyProvider<AuthService, CloudSync>(
           create: (context) => CloudSync(context.read<Isar>(), context.read<AuthService>()),
           update: (_, authService, cloudSync) => cloudSync!, // CloudSync handles auth changes internally
         ),
+
+        // ProxyProvider2<Isar, AuthService, CloudSync>(
+        //   update: (context, isar, authService, cloudSync) {
+        //     return cloudSync ?? CloudSync(isar, authService);
+        //   },
+        //   dispose: (context, cloudSync) => cloudSync.dispose(),
+        // ),
+
+        // ✅ 4. Voice Service
         ChangeNotifierProxyProvider<CloudSync, VoiceService>(
           create: (context) => VoiceService(context.read<CloudSync>()),
           update: (context, cloudSync, voiceService) => voiceService!..init(),
         ),
       ],
-      child: const MyApp(),
+      // child: const MyApp(),
+      child: MaterialApp(
+        title: '🌸 Mira Assistant',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(primarySwatch: Colors.deepPurple, useMaterial3: true),
+        home: const AuthRouter(),
+      ),
     ),
   );
+}
+
+// ✅ Router tự động chuyển hướng theo trạng thái Auth
+class AuthRouter extends StatelessWidget {
+  const AuthRouter({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final authService = context.watch<AuthService>();
+    return authService.isLoggedIn ? const HomeScreen() : const LoginScreen();
+  }
 }
 
 class MyApp extends StatelessWidget {
@@ -66,7 +99,7 @@ class MyApp extends StatelessWidget {
       title: '🌸 Mira Assistant',
       theme: ThemeData(primarySwatch: Colors.deepPurple, useMaterial3: true),
       home: ValueListenableBuilder<bool>(
-        valueListenable: authService.isLoggedIn,
+        valueListenable: authService.isLoggedInn,
         builder: (context, isLoggedIn, child) {
           if (isLoggedIn) {
             return const HomeScreen();
