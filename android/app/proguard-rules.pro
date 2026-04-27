@@ -1,0 +1,2 @@
+-keep class io.isar.ia.** { *; }
+-keep class * extends io.isar.IsarCollection { *; }

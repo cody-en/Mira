@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.app.mira_assistant"
-    compileSdk = 36 // Đặt cụ thể để tránh lỗi
+    compileSdk = 36 
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -20,14 +20,20 @@ android {
 
     defaultConfig {
         applicationId = "com.app.mira_assistant"
-        minSdk = flutter.minSdkVersion // Isar và Porcupine yêu cầu ít nhất 21
+        minSdk = flutter.minSdkVersion
         targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
     }
 
     buildTypes {
-        release {
+        getByName("release") {
+            // ✅ Tối ưu cho Production
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            
+            // Tạm thời dùng debug signing để test trên device nếu chưa có keystore release
             signingConfig = signingConfigs.getByName("debug")
         }
     }

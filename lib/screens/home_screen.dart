@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_cancellable_tile_provider/flutter_map_cancellable_tile_provider.dart';
 import '../services/voice_service.dart';
 import '../services/cloud_sync.dart';
 import '../services/navigation_service.dart';
-import '../services/auth_service.dart'; // New import
+import '../services/auth_service.dart';
 import '../widgets/emotion_widget.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -21,7 +22,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   final FocusNode _destFocus = FocusNode();
   late AnimationController _speedAnimCtrl;
 
-  // Tỉ lệ chiều rộng bản đồ (mặc định 65%)
   double _mapWidthFactor = 0.65;
 
   @override
@@ -48,12 +48,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final vs = context.watch<VoiceService>();
     final sync = context.watch<CloudSync>();
     final screenWidth = MediaQuery.of(context).size.width;
-    final authService = context.read<AuthService>(); // Get AuthService
+    final authService = context.read<AuthService>();
 
     return Scaffold(
       body: Row(
         children: [
-          // PHẦN 1: BẢN ĐỒ (BÊN TRÁI)
           SizedBox(
             width: screenWidth * _mapWidthFactor,
             child: Stack(
@@ -71,20 +70,23 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     },
                   ),
                   children: [
-                    // TILE LAYER: MapTiler SwissTopo Style (Raster 3D Buildings)
+                    // ✅ TỐI ƯU LAYER MAP: Nhanh hơn, nhẹ hơn
                     TileLayer(
-                      urlTemplate: 'https://api.maptiler.com/maps/ch-swisstopo-lbm/256/{z}/{x}/{y}.png?key=LJs6mGNCDo2Vhxn3bHmi',
+                      urlTemplate: 'https://api.maptiler.com/maps/streets-v4/256/{z}/{x}/{y}.png?key=LJs6mGNCDo2Vhxn3bHmi',
                       userAgentPackageName: 'com.app.mira_assistant',
+                      // Sử dụng Provider hỗ trợ hủy request khi lướt nhanh
+                      tileProvider: CancellableNetworkTileProvider(),
+                      // Hiệu ứng hiện tile mượt mà (Tên đúng cho bản 6.x là tileDisplay)
+                      tileDisplay: const TileDisplay.fadeIn(duration: Duration(milliseconds: 300)),
                     ),
                     if (vs.routePoints.isNotEmpty)
                       PolylineLayer(
                         polylines: [
-                          Polyline(points: vs.routePoints, strokeWidth: 6.0, color: Colors.blueAccent.withBlue(8)),
+                          Polyline(points: vs.routePoints, strokeWidth: 6.0, color: Colors.blueAccent.withOpacity(0.8)),
                         ],
                       ),
                     MarkerLayer(
                       markers: [
-                        // XE DI CHUYỂN - XOAY THEO LA BÀN REALTIME
                         Marker(
                           point: vs.currentLocation,
                           width: 60, height: 60,
@@ -93,15 +95,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                             child: const Icon(Icons.navigation, color: Colors.blueAccent, size: 40),
                           ),
                         ),
-                        // ✅ FIX: Dùng ...[] để condition bao phủ nhiều widget cùng lúc
                         if (vs.routePoints.isNotEmpty) ...[
-                          //Start POI icon
                           Marker(
                             point: vs.routePoints.first,
                             width: 50, height: 50,
                             child: const Icon(Icons.place, color: Colors.redAccent, size: 20),
                           ),
-                          //End POI icon
                           Marker(
                             point: vs.routePoints.last,
                             width: 50, height: 50,
@@ -115,7 +114,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ],
                 ),
 
-                // THÔNG BÁO ĐIỀU HƯỚNG TOP (VOICE UI)
                 if (vs.nextInstruction.isNotEmpty)
                   Positioned(
                     top: 15, left: 50, right: 50,
@@ -123,7 +121,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       duration: const Duration(milliseconds: 500),
                       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                       decoration: BoxDecoration(
-                        color: Colors.blue.shade900.withAlpha(1),
+                        color: Colors.blue.shade900.withOpacity(0.95),
                         borderRadius: BorderRadius.circular(20),
                         boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 15, offset: Offset(0, 5))],
                       ),
@@ -157,7 +155,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                   ),
 
-                // NÚT ĐIỀU KHIỂN HÀNH TRÌNH (GÓC PHẢI MAP)
                 if (vs.routePoints.isNotEmpty)
                   Positioned(
                     bottom: 80, right: 20,
@@ -203,7 +200,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ),
                   ),
 
-                // SEARCH PANEL (Expandable)
                 Positioned(
                   top: 20, left: 20,
                   child: AnimatedCrossFade(
@@ -216,7 +212,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       child: const Icon(Icons.search, color: Colors.blueAccent),
                     ),
                     secondChild: Card(
-                      elevation: 10, color: Colors.white.withAlpha(1),
+                      elevation: 10, color: Colors.white,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
                       child: Padding(
                         padding: const EdgeInsets.all(10),
@@ -245,7 +241,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ),
                 ),
 
-                // NÚT DƯỚI TRÁI (NHẬT KÝ HÀNH TRÌNH)
                 Positioned(
                   bottom: 20, left: 20,
                   child: Column(
@@ -266,7 +261,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
           ),
 
-          // THANH CHIA MÀN HÌNH LINH HOẠT (VUỐT ĐỂ ĐỔI TỈ LỆ)
           GestureDetector(
             onHorizontalDragUpdate: (details) {
               setState(() {
@@ -282,20 +276,18 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
           ),
 
-          // PHẦN 2: DASHBOARD (BÊN PHẢI) - CĂN GIỮA TUYỆT ĐỐI
           Expanded(
             child: Container(
               color: Colors.grey.shade900,
               child: Stack(
                 children: [
-                  Center( // GIỮ CÁC VIEW CON CHÍNH GIỮA
+                  Center(
                     child: SingleChildScrollView(
                       physics: const BouncingScrollPhysics(),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           const SizedBox(height: 20),
-                          // SPEED GAUGE
                           FadeTransition(
                             opacity: vs.isOverSpeed ? _speedAnimCtrl : const AlwaysStoppedAnimation(1.0),
                             child: Column(
@@ -308,10 +300,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               ],
                             ),
                           ),
-
                           const SizedBox(height: 30),
                           const EmotionWidget(),
-                          
                           const SizedBox(height: 20),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -321,9 +311,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               style: const TextStyle(color: Colors.white70, fontSize: 14, fontStyle: FontStyle.italic),
                             ),
                           ),
-
                           const SizedBox(height: 30),
-
                           GestureDetector(
                             onTap: vs.isListening ? vs.stopListening : vs.startListening,
                             child: AnimatedContainer(
@@ -332,7 +320,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               decoration: BoxDecoration(
                                 color: vs.isListening ? Colors.redAccent : Colors.blueAccent,
                                 shape: BoxShape.circle,
-                                boxShadow: [BoxShadow(color: (vs.isListening ? Colors.red : Colors.blueAccent).withBlue(4), blurRadius: 15)],
+                                boxShadow: [BoxShadow(color: (vs.isListening ? Colors.red : Colors.blueAccent).withOpacity(0.4), blurRadius: 15)],
                               ),
                               child: Icon(vs.isListening ? Icons.stop_rounded : Icons.mic_rounded, color: Colors.white, size: 40),
                             ),
@@ -348,9 +336,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       onPressed: () => _showChatHistory(context, sync),
                     ),
                   ),
-                  // New: Settings button
                   Positioned(
-                    top: 10, right: 60, // Adjusted position to be next to chat history
+                    top: 10, right: 60,
                     child: IconButton(
                       icon: const Icon(Icons.settings, color: Colors.white70, size: 24),
                       onPressed: () => _showSettingsSheet(context, authService),
@@ -425,7 +412,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       builder: (ctx, snap) {
         if (!snap.hasData) return const Center(child: CircularProgressIndicator());
         final journeys = snap.data!;
-        if (journeys.isEmpty) return const Center(child: Text("Chưa có hành trình nào hihi"));
+        if (journeys.isEmpty) return const Center(child: Text("Chưa có hành trình nào"));
         return ListView.builder(
           itemCount: journeys.length,
           itemBuilder: (ctx, i) => ListTile(
@@ -445,7 +432,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   void _showNavigationPreview(BuildContext context, VoiceService vs) {
     showModalBottomSheet(
       context: context, isScrollControlled: true, backgroundColor: Colors.white,
-      shape:  RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
       builder: (_) => Container(
         height: MediaQuery.of(context).size.height * 0.8,
         child: Column(children: [
@@ -473,7 +460,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       context: context, isScrollControlled: true, backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(25))),
       builder: (_) => SizedBox(
-        width: MediaQuery.of(context).size.width, // Mở rộng chiều ngang tối đa
+        width: MediaQuery.of(context).size.width,
         height: MediaQuery.of(context).size.height * 0.8, 
         child: Column(children: [
           Padding(padding: const EdgeInsets.all(15), child: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
@@ -490,7 +477,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(25))),
       builder: (_) => SizedBox(
-        width: MediaQuery.of(context).size.width * 0.4, // Simulate a right navigation sheet
+        width: MediaQuery.of(context).size.width * 0.4,
         height: MediaQuery.of(context).size.height * 0.8,
         child: Column(
           children: [
@@ -503,7 +490,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               leading: const Icon(Icons.logout, color: Colors.redAccent),
               title: const Text('Logout', style: TextStyle(fontSize: 16, color: Colors.redAccent)),
               onTap: () async {
-                Navigator.pop(context); // Close the bottom sheet
+                Navigator.pop(context);
                 await authService.logout();
                 await authService.logoutFirebase();
               },

@@ -32,6 +32,7 @@ dependencies:
   firebase_auth: ^4.15.0
   google_sign_in: ^6.1.5
   sign_in_with_apple: ^6.1.1  # Hoặc ^7.0.0 (phiên bản mới nhất)
+  flutter_map_cancellable_tile_provider: ^2.0.0
 
 dev_dependencies:
   flutter_test:
