@@ -12,7 +12,20 @@
           "package_name": "com.app.mira_assistant"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "841754208993-k66mvnu9sicdp1dds9sip65n4k5jk152.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.app.mira_assistant",
+            "certificate_hash": "da39a3ee5e6b4b0d3255bfef95601890afd80709"
+          }
+        },
+        {
+          "client_id": "841754208993-cmqgi68r7tpmaf4p5fopjpnut0j1r9am.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDiU2fzrKty6v_WY4SGAMndl9nwVrr59nc"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "841754208993-cmqgi68r7tpmaf4p5fopjpnut0j1r9am.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "841754208993-9bdpmq7jpv77e07t4itfutd86qfvigoa.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.app.miraAssistant"
+              }
+            }
+          ]
         }
       }
     }
