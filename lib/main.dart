@@ -11,7 +11,7 @@ import 'services/cloud_sync.dart';
 import 'services/auth_service.dart'; // New import
 import 'models/chat_message.dart';
 import 'models/journey.dart';
-import 'widgets/home_screen.dart';
+import 'screens/home_screen.dart';
 import 'screens/login_screen.dart'; // New import
 import 'firebase_options.dart';
 
@@ -83,7 +83,7 @@ class AuthRouter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final authService = context.watch<AuthService>();
-    return authService.isLoggedIn ? const HomeScreen() : const LoginScreen();
+    return authService.isLoggedIn || authService.isLoggedInn.value ? const HomeScreen() : const LoginScreen();
   }
 }
 

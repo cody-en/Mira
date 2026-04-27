@@ -6,7 +6,7 @@ import '../services/voice_service.dart';
 import '../services/cloud_sync.dart';
 import '../services/navigation_service.dart';
 import '../services/auth_service.dart'; // New import
-import 'emotion_widget.dart';
+import '../widgets/emotion_widget.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -505,6 +505,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               onTap: () async {
                 Navigator.pop(context); // Close the bottom sheet
                 await authService.logout();
+                await authService.logoutFirebase();
               },
             ),
           ],

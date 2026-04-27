@@ -14,11 +14,11 @@
       },
       "oauth_client": [
         {
-          "client_id": "841754208993-k66mvnu9sicdp1dds9sip65n4k5jk152.apps.googleusercontent.com",
+          "client_id": "841754208993-406evthkqdupk3arm4i5bqoagibguojp.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.app.mira_assistant",
-            "certificate_hash": "da39a3ee5e6b4b0d3255bfef95601890afd80709"
+            "certificate_hash": "2e47a6acff3339308bf6102ce1f426ac8974cdbf"
           }
         },
         {
